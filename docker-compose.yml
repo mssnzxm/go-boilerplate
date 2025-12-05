@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_DATABASE_HOST=mysql
+      - APP_DATABASE_PORT=3306
+      - APP_DATABASE_USER=root
+      - APP_DATABASE_PASSWORD=password
+      - APP_DATABASE_DBNAME=boilerplate
+      - APP_JWT_SECRET=your-secret-key-change-this-in-production
+      - APP_LOGGER_LEVEL=info
+    depends_on:
+      - mysql
+    networks:
+      - boilerplate-network
+    volumes:
+      - ./logs:/root/logs
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=boilerplate
+      - MYSQL_CHARACTER_SET_SERVER=utf8mb4
+      - MYSQL_COLLATION_SERVER=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - boilerplate-network
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - boilerplate-network
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - mysql
+    networks:
+      - boilerplate-network
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  boilerplate-network:
+    driver: bridge
