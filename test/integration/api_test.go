@@ -23,13 +23,13 @@ import (
 // APITestSuite API测试套件
 type APITestSuite struct {
 	suite.Suite
-	router        *gin.Engine
-	userService   *service.UserService
-	userHandler   *handlers.UserHandler
-	healthHandler *handlers.HealthHandler
-	db            *database.Database
+	router         *gin.Engine
+	userService    *service.UserService
+	userHandler    *handlers.UserHandler
+	healthHandler  *handlers.HealthHandler
+	db             *database.Database
 	authMiddleware *middleware.AuthMiddleware
-	logger        *logger.Logger
+	logger         *logger.Logger
 }
 
 func (suite *APITestSuite) SetupSuite() {
@@ -41,7 +41,6 @@ func (suite *APITestSuite) SetupSuite() {
 			User:     "test",
 			Password: "test",
 			DBName:   "test_boilerplate",
-			SSLMode:  "disable",
 		},
 		Logger: config.LoggerConfig{
 			Level:  "error", // 减少测试时的日志输出
@@ -138,7 +137,7 @@ func (suite *APITestSuite) TestHealthCheck() {
 	suite.router.ServeHTTP(w, req)
 
 	assert.Equal(suite.T(), http.StatusOK, w.Code)
-	
+
 	var response map[string]interface{}
 	err := json.Unmarshal(w.Body.Bytes(), &response)
 	assert.NoError(suite.T(), err)
@@ -171,9 +170,9 @@ func (suite *APITestSuite) TestCreateUser() {
 func (suite *APITestSuite) TestCreateUser_InvalidData() {
 	// 准备无效的测试数据
 	userData := map[string]interface{}{
-		"username": "ab", // 太短
+		"username": "ab",            // 太短
 		"email":    "invalid-email", // 无效邮箱
-		"password": "123", // 太短
+		"password": "123",           // 太短
 	}
 
 	jsonData, _ := json.Marshal(userData)
